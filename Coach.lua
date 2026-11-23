@@ -6,7 +6,7 @@
 --   * Reaktionszeit: wie lange ein Zauber "jetzt drücken" war, bevor du ihn gedrückt hast
 --   * ungenutzte GCD-Zeit: Zeit, in der etwas bereit war, der GCD frei, aber nichts gedrückt
 --   * ausgelaufene Buffs (z. B. Siegel) im Kampf
---   * pro Regelgruppe: wie oft angezeigt / befolgt (z. B. Seal Twisting) und ein kurzes
+--   * pro Regelgruppe: wie oft angezeigt / befolgt (z. B. Siegel) und ein kurzes
 --     Protokoll "Sekunde Empfehlung|Gruppe" bzw. "Sekunde >Cast" zum Nachvollziehen
 -- Gezählt werden nur Zauber, die in der Rotation vorkommen (Heilung, Reittier usw. nicht).
 
@@ -68,7 +68,7 @@ function Coach:OnRecommend(rule, readyNow, s)
     local key = (rule and readyNow) and rule.spell or nil
     local shownRule = key and rule or nil
     if shownRule ~= fight.curRule then
-        -- neue Regel (auch gleicher Zauber aus anderer Gruppe, z. B. Siegel -> Twist)
+        -- neue Regel (auch gleicher Zauber aus anderer Gruppe, z. B. Siegel aus zwei Gruppen)
         fight.curRule = shownRule
         if shownRule then
             local group = shownRule.group
@@ -108,6 +108,12 @@ end
 function Coach:OnCast(key, now)
     if not fight or not inRotation(key) then return end
     addLog(fight, now, ">" .. key)
+    -- Vom Spieler bewusst gewählte Züge, die keine Regel empfiehlt (z. B. Seal Twisting): neutral
+    local neutral = ns.rotation and ns.rotation.coachNeutral
+    if neutral and neutral(key) then
+        fight.curSince = now
+        return
+    end
     if not fight.cur then
         -- nichts war "jetzt" dran (z. B. früh gedrückt): weder richtig noch falsch
         fight.curSince = now
@@ -207,12 +213,6 @@ function Coach:Tips(r)
             tips[#tips + 1] = string.format(L["Dein Siegel ist %d× im Kampf ausgelaufen. Erneuere es früher (Option „Siegel erneuern ab Restzeit“)."], n)
         end
     end
-    local twistShown = r.groupShown and r.groupShown.twist or 0
-    local twistHit = r.groupHit and r.groupHit.twist or 0
-    if twistShown > twistHit then
-        tips[#tips + 1] = string.format(L["Seal Twisting %d× angezeigt, %d× gewechselt. Jeder Wechsel löst die gespeicherten Kopien aus."],
-            twistShown, twistHit)
-    end
     if r.slowest and r.slowestAvg and r.slowestAvg >= 0.8 then
         tips[#tips + 1] = string.format(L["%s drückst du im Schnitt %.1f s zu spät. Leg ihn auf eine gut erreichbare Taste."],
             ns:SpellName(r.slowest), r.slowestAvg)
@@ -247,10 +247,6 @@ function Coach:Print(r, title)
     end
     for group, n in pairs(r.drops or {}) do
         extra[#extra + 1] = string.format(L["%s ausgelaufen: %d×"], group == "seal" and L["Siegel"] or group, n)
-    end
-    if r.groupShown and (r.groupShown.twist or 0) > 0 then
-        extra[#extra + 1] = string.format(L["Seal Twisting: %d× angezeigt, %d× gewechselt"],
-            r.groupShown.twist, r.groupHit and r.groupHit.twist or 0)
     end
     local instead = {}
     for key, n in pairs(r.instead or {}) do instead[#instead + 1] = ns:SpellName(key) .. " " .. n .. "×" end

@@ -235,43 +235,15 @@ local function openerPending(s)
         and not (s.opt("crusaderAoe") and s.enemies >= s.opt("aoe"))
 end
 
--- Seal Twisting mit Unsealed Wrath (Forever, 31er-Vergeltungstalent):
--- Jeder Treffer speichert eine Kopie des aktiven Siegels (15 s, bis 3 Stapel). Ein Treffer
--- mit einem ANDEREN Siegel löst alle Stapel aus. Also: ~3 Schläge Command, dann Righteousness,
--- dann wieder Command ... Treffer sind nicht lesbar (Kampflog gesperrt) – geschätzt wird über
--- die Waffengeschwindigkeit, die außerhalb des Kampfs gemessen wird.
+-- Seal Twisting mit Unsealed Wrath (Forever, 31er-Vergeltungstalent): Jeder Treffer speichert eine
+-- Kopie des aktiven Siegels (15 s, bis 3), ein Treffer mit einem ANDEREN Siegel löst sie aus.
+-- Treffer und Stapel sind im Kampf geheim, eine Wechsel-Empfehlung wäre also nur geschätzt – seit 0.19
+-- gibt es keine mehr. Die Echo-Anzeige zeigt die Kopien 1:1, wechseln entscheidet der Spieler.
+-- Damit Twisten nicht "Siegel fehlt" auslöst, zählt mit dem Talent jedes Siegel des Paares als aktiv.
 local TWIST_PARTNER = { ["Seal of Command"] = "Seal of Righteousness", ["Seal of Righteousness"] = "Seal of Command" }
-local SEAL_SET = {}
-for _, n in ipairs(SEALS) do SEAL_SET[n] = true end
 
-local function twistActive(s)
-    local mode = s.opt("twist")
-    if mode == "off" then return false end
-    if not (s.known("Seal of Command") and s.known("Seal of Righteousness")) then return false end
-    return mode == "on" or s.known("Unsealed Wrath")
-end
-
--- Wie lange sammelt das aktive Siegel schon Kopien? (erst ab Kampfbeginn, vorher keine Treffer)
-local function sealAge(s)
-    return s.now - math.max(s.custom.sealSince or 0, s.combatStart or 0)
-end
-
-local function twistInterval(s)
-    return math.min(14, s.opt("twistSwings") * s.swingSpeed)  -- Kopien halten 15 s
-end
-
--- Siegel, auf das jetzt gewechselt werden soll (oder nil)
-local function twistTarget(s)
-    if not (s.inCombat and s.hasTarget and twistActive(s)) then return nil end
-    local partner = TWIST_PARTNER[sealActive(s)]
-    if not partner or s.inRange("Holy Strike") == false then return nil end
-    if sealAge(s) < twistInterval(s) then return nil end
-    return partner
-end
-
--- Beim Twisten zählt jedes Siegel des Paares als "Schadenssiegel aktiv".
 local function needDamageSeal(s, name)
-    if s.inCombat and twistActive(s) then
+    if s.inCombat and s.known("Unsealed Wrath") then
         local active, remain = s.buff("seal")
         if TWIST_PARTNER[active] and remain >= s.opt("sealRefresh") then return false end
     end
@@ -298,12 +270,6 @@ append(retRules, {
           return not openerPending(s) and damageSeal(s) == "Seal of Righteousness" and needDamageSeal(s, "Seal of Righteousness")
       end },
 
-    -- Seal Twisting (nur mit Unsealed Wrath oder Option "immer")
-    { spell = "Seal of Righteousness", reason = "Twist: Kopien von {Seal of Command} auslösen", group = "twist",
-      groupLabel = "Seal Twisting ({Unsealed Wrath})",
-      cond = function(s) return not openerPending(s) and twistTarget(s) == "Seal of Righteousness" end },
-    { spell = "Seal of Command", reason = "Twist: Kopien von {Seal of Righteousness} auslösen", group = "twist",
-      cond = function(s) return not openerPending(s) and twistTarget(s) == "Seal of Command" end },
 })
 -- Hinrichten und Untote/Dämonen VOR dem Füller, sonst verdrängt Holy Strike sie
 append(retRules, finisherRules("aoe"))
@@ -328,7 +294,11 @@ ns:RegisterRotation({
     label = "Paladin – Vergeltung (Schaden)",
     rangeSpell = "Holy Strike",
     spellIds = SPELL_IDS,
-    extraSpells = { "Unsealed Wrath" },  -- Talent: schaltet Twisting frei
+    extraSpells = { "Unsealed Wrath" },  -- Talent: beide Schadenssiegel zählen als aktiv
+    -- Coach: Wechsel zwischen den Schadenssiegeln mit dem Talent = Twisting, zählt weder richtig noch falsch
+    coachNeutral = function(key)
+        return TWIST_PARTNER[key] ~= nil and InCombatLockdown() and ns:Known("Unsealed Wrath")
+    end,
     -- Procs: Hinweis + Ton, wenn der Schaden von Seal of Command auslöst
     procs = { ["Seal of Command"] = { label = "Command!", color = { 1, 0.85, 0.3 } } },
     buffGroups = sharedBuffGroups(),
@@ -346,16 +316,10 @@ ns:RegisterRotation({
                      desc = "Anzahl Gegner im Kampf in Nahkampfreichweite" },
         holyShock = { order = 4, default = false, label = "{Holy Shock} nutzen",
                       desc = "Kostet viel Mana, daher standardmäßig aus" },
-        twist    = { order = 5, default = "auto", label = "Seal Twisting",
-                     values = { "auto", "on", "off" },
-                     valueLabels = { auto = "mit {Unsealed Wrath}", on = "immer", off = "aus" },
-                     desc = "Wechselt im Kampf zwischen {Seal of Command} und {Seal of Righteousness}, damit {Unsealed Wrath} die gespeicherten Siegel-Kopien auslöst.\nmit {Unsealed Wrath} = nur, wenn das Talent geskillt ist." },
-        twistSwings = { order = 6, default = 3, min = 1, max = 3, step = 1, label = "Twisten nach Schlägen",
-                        desc = "{Unsealed Wrath} speichert bis zu 3 Kopien. Die Schläge werden über deine Waffengeschwindigkeit geschätzt (außerhalb des Kampfs gemessen)." },
         echoFx   = { order = 7, default = "arch", label = "Echo-Anzeige am Charakter",
                      values = { "arch", "banner", "archbanner", "swords", "arcs", "blade", "custom", "off" },
                      valueLabels = { arch = "Echo-Bogen", banner = "Ashbringer-Banner", archbanner = "Ashbringer-Bogen", swords = "Ashbringer seitlich", arcs = "Bögen", blade = "Klinge des Lichts", custom = "Eigene Grafik (Custom-Ordner)", off = "aus" },
-                     desc = "Zeigt die gespeicherten Kopien von {Unsealed Wrath} – gezeichnet vom Spiel selbst, also genau wie im Spiel (auch im Kampf). Farbe = Siegel der Kopien, bei 3 Kopien leuchtet es in der Farbe des Siegels, auf das du wechseln solltest.\nEcho-Bogen = goldener Bogen über dem Kopf (je Kopie ein Drittel), Ashbringer-Banner = Banner mit Ashbringer über dem Kopf, Ashbringer-Bogen = dasselbe als Bogen, Ashbringer seitlich = ein Ashbringer links und rechts (füllt sich von unten nach oben), Bögen = schlichte Bögen links und rechts, Klinge des Lichts = Schwert rechts vom Charakter, Eigene Grafik = Bilder aus dem Ordner ForeverRotation/Custom." },
+                     desc = "Zeigt die gespeicherten Kopien von {Unsealed Wrath} – gezeichnet vom Spiel selbst, also genau wie im Spiel (auch im Kampf). Farbe = Siegel der Kopien.\nEcho-Bogen = goldener Bogen über dem Kopf (je Kopie ein Drittel), Ashbringer-Banner = Banner mit Ashbringer über dem Kopf, Ashbringer-Bogen = dasselbe als Bogen, Ashbringer seitlich = ein Ashbringer links und rechts (füllt sich von unten nach oben), Bögen = schlichte Bögen links und rechts, Klinge des Lichts = Schwert rechts vom Charakter, Eigene Grafik = Bilder aus dem Ordner ForeverRotation/Custom." },
         echoFxScale = { order = 8, default = 1, min = 0.6, max = 1.6, step = 0.1, label = "Größe der Echo-Anzeige" },
         echoFxX  = { order = 8.5, default = 0, min = -800, max = 800, step = 10, label = "Seitliche Lage der Echo-Anzeige",
                      desc = "Verschiebt die Anzeige nach rechts (+) oder links (−). Einfacher: /frot unlock oder den Bearbeitungsmodus öffnen und mit der Maus ziehen." },
@@ -367,7 +331,7 @@ ns:RegisterRotation({
                         valueLabels = { gold = "Standard", seal = "Siegelfarbe", custom = "eigene Farbe" },
                         desc = "Standard = Originalfarben der Grafik mit Schimmer in Siegelfarbe, Siegelfarbe = ganz in der Farbe des Siegels ({Seal of Command} orange, {Seal of Righteousness} blau), eigene Farbe = Farbe unten wählen." },
         echoFxFullGlow = { order = 13, default = false, label = "Echo-Bogen: Leuchten bei 3 Kopien",
-                           desc = "Zusätzlicher Schein in der Farbe des Siegels, auf das du wechseln solltest, sobald 3 Kopien liegen. Ohne leuchten bei 3 einfach alle drei Teile gleichmäßig." },
+                           desc = "Zusätzlicher Schein in der Farbe des anderen Schadenssiegels, sobald 3 Kopien liegen. Ohne leuchten bei 3 einfach alle drei Teile gleichmäßig." },
         echoFxCustom = { order = 12, color = true, default = { r = 1, g = 0.85, b = 0.3 }, label = "Eigene Farbe der Echo-Anzeige",
                          desc = "Gilt bei Farbe „eigene Farbe“." },
     }),
@@ -377,7 +341,6 @@ ns:RegisterRotation({
     hooks = {
         onReset = function(custom) custom.crusaderTargets = {} end,
         onCast = function(name, s, custom)
-            if SEAL_SET[name] then custom.sealSince = s.now end  -- für Twisting
             -- Judgement mit aktivem Kreuzfahrer-Siegel = Opener auf diesem Ziel erledigt.
             -- Neue Tabelle statt Ändern: die Vorhersage kopiert custom nur flach.
             if name == "Judgement" and sealActive(s) == "Seal of the Crusader" then

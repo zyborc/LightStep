@@ -34,7 +34,7 @@ Aktualisieren: neue ZIP drüber entpacken. Bei neuen Dateien den Client neu star
 | Klasse | Rotationen |
 |---|---|
 | Krieger | Waffen, Furor, Schutz (Tank) |
-| Paladin | Vergeltung (mit Seal Twisting über Unsealed Wrath), Schutz (Tank), Heilig |
+| Paladin | Vergeltung (mit Echo-Anzeige für Unsealed Wrath), Schutz (Tank), Heilig |
 | Jäger | Fernkampf, Überleben (Nahkampf) |
 | Schurke | eine Rotation, Aufbauer wählbar (Mutilate, Hemorrhage, Backstab, Sinister Strike) |
 | Priester | Schatten, Heiler |
