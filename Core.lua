@@ -1064,12 +1064,14 @@ local ELITE = { elite = true, rareelite = true, worldboss = true }
 -- Zaubert das Ziel gerade? Liefert casting, interruptible (nil = unbekannt/geheim).
 -- UnitCastingInfo: name, text, tex, start, end, trade, castID, notInterruptible, spellID
 -- UnitChannelInfo: name, text, tex, start, end, trade, notInterruptible, spellID
+-- Im Kampf sind alle Felder geheim (gemessen 23.11.), ohne Zauber kommt aber ein normales nil:
+-- ein geheimer Name heißt also "zaubert", nur unterbrechbar bleibt dann unbekannt.
 local function targetCastState()
     local ok, name, _, _, _, _, _, _, notInt = pcall(UnitCastingInfo, "target")
-    if not ok or isSecret(name) or not name then
+    if not ok or (not isSecret(name) and not name) then   -- isSecret zuerst: Vergleiche mit Geheimem werfen
         local nameC, notIntC
         ok, nameC, _, _, _, _, _, notIntC = pcall(UnitChannelInfo, "target")
-        if not ok or isSecret(nameC) or not nameC then return false, nil end
+        if not ok or (not isSecret(nameC) and not nameC) then return false, nil end
         notInt = notIntC
     end
     if isSecret(notInt) then return true, nil end
