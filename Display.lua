@@ -1,4 +1,4 @@
--- ForeverRotation – Anzeige.
+-- LightStep – Anzeige.
 --   * großes Icon (jetzt) + kleines Icon (danach)
 --   * Timeline: die vorhergesagten nächsten Zauber laufen auf die "Jetzt"-Linie zu
 --   * runde oder eckige Icons, Rahmen in Klassenfarbe, Cooldown-Spirale,
@@ -403,7 +403,7 @@ function Display:ApplyMasque()
     end
     if not self.msq then
         local Masque = LibStub("Masque", true)
-        local ok, group = pcall(Masque.Group, Masque, "ForeverRotation")
+        local ok, group = pcall(Masque.Group, Masque, "LightStep")
         if not ok or not group then return end
         self.msq = group
     end
@@ -421,7 +421,7 @@ function Display:Init()
         self:ApplySettings()
         return
     end
-    local f = CreateFrame("Frame", "ForeverRotationFrame", UIParent)
+    local f = CreateFrame("Frame", "LightStepFrame", UIParent)
     f:SetSize(MAIN_SIZE + NEXT_SIZE + 12, MAIN_SIZE)
     f:SetClampedToScreen(true)
     f:SetMovable(true)
@@ -475,7 +475,7 @@ function Display:Init()
     f.remind:SetPoint("BOTTOMLEFT", f.main, "TOPLEFT", -BORDER, 8)
     f.remind:SetJustifyH("LEFT")
     f.remind:SetTextColor(1, 0.85, 0.4)
-    f.handle:SetText(L["ForeverRotation – ziehen · Rechtsklick sperrt"])
+    f.handle:SetText(L["LightStep – ziehen · Rechtsklick sperrt"])
 
     f.unlockBg = f:CreateTexture(nil, "BACKGROUND", nil, -5)
     f.unlockBg:SetColorTexture(0.1, 0.8, 0.2, 0.25)
@@ -873,10 +873,10 @@ end
 
 ---------------------------------------------------------------------------
 -- Bearbeitungsmodus (Edit Mode): solange er offen ist, sind alle Anzeigen von
--- ForeverRotation verschiebbar (Hauptanzeige, Echo-Anzeige). Gespeichert wird bei uns.
+-- LightStep verschiebbar (Hauptanzeige, Echo-Anzeige). Gespeichert wird bei uns.
 ---------------------------------------------------------------------------
 
--- Fixiert? Nein, wenn per /frot unlock entsperrt oder der Bearbeitungsmodus offen ist.
+-- Fixiert? Nein, wenn per /lstep unlock entsperrt oder der Bearbeitungsmodus offen ist.
 function ns:Locked()
     return ns.db and ns.db.global.locked and not ns.editModeActive
 end

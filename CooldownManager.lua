@@ -1,4 +1,4 @@
--- ForeverRotation – Blizzard-Cooldown-Manager (CDM) als Datenquelle im Kampf.
+-- LightStep – Blizzard-Cooldown-Manager (CDM) als Datenquelle im Kampf.
 --
 -- Im Kampf sind Auren und Cooldown-Zeiten geheim. Zwei Wege liefern trotzdem ja/nein:
 --   1. Der Cooldown-Manager (Edit Mode) zeigt Auren an. Ob ein Symbol eine aktive Aura hat,

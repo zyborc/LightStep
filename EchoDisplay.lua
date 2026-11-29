@@ -1,4 +1,4 @@
--- ForeverRotation – Echo-Anzeige (Unsealed Wrath) über Blizzards native Aura-Anzeige.
+-- LightStep – Echo-Anzeige (Unsealed Wrath) über Blizzards native Aura-Anzeige.
 --
 -- Die Stapel der Siegel-Kopien sind im Kampf für Addons geheim. Blizzards AuraContainer
 -- zeichnet sie aber selbst: Pro Kopie-Aura (Echo of Command, Echo of Righteousness …) gibt es
@@ -13,9 +13,9 @@ local _, ns = ...
 local Echo = {}
 ns.EchoDisplay = Echo
 
-local TEX = "Interface\\AddOns\\ForeverRotation\\Textures\\"
+local TEX = "Interface\\AddOns\\LightStep\\Textures\\"
 local STRATA = "BACKGROUND"   -- unterste Ebene für Addons ("WORLD" setzt das Spiel still auf MEDIUM)
-local CUSTOM = "Interface\\AddOns\\ForeverRotation\\Custom\\"
+local CUSTOM = "Interface\\AddOns\\LightStep\\Custom\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 -- Stile: Texturgröße (tw, th), Anzeigegröße (w, h), Lage zum Charakter, Füllbereich in Textur-Pixeln.
@@ -58,7 +58,7 @@ local STYLES = {
     swords = {   -- Ashbringer links und rechts vom Charakter: Griff / Klinge / Spitze
         w = 512, h = 256, x = 0, y = -10, tintable = true, stages = thirds("echo_swords"),
     },
-    custom = {   -- eigene Grafik aus ForeverRotation/Custom/ (tools/echo_custom.py), nicht im Repo
+    custom = {   -- eigene Grafik aus LightStep/Custom/ (tools/echo_custom.py), nicht im Repo
         dir = CUSTOM, w = 400, h = 200, x = 0, y = 90, tintable = true, stages = thirds("echo_custom"),
     },
     arcs = {
@@ -314,7 +314,7 @@ local function setShown(styleKey, on)
     end
 end
 
--- Zieh-Rahmen (auf der Oberfläche): sichtbar, wenn ForeverRotation entsperrt oder der Bearbeitungsmodus
+-- Zieh-Rahmen (auf der Oberfläche): sichtbar, wenn LightStep entsperrt oder der Bearbeitungsmodus
 -- offen ist. Zeigt die Grafik blass als Vorschau; Loslassen speichert die Verschiebung (echoFxX/echoFxY).
 local mover
 
@@ -423,7 +423,7 @@ function Echo:Refresh()
     updateMover(info and info.frame and info.style or nil)
 end
 
--- Ebenen-Diagnose (für /frot state): wo liegt die Anzeige, wo die Namensplakette des Ziels?
+-- Ebenen-Diagnose (für /lstep state): wo liegt die Anzeige, wo die Namensplakette des Ziels?
 local function frameInfo(f)
     if not f then return "-" end
     local okP, parent = pcall(f.GetParent, f)
@@ -448,7 +448,7 @@ function Echo:LayerText()
     return text
 end
 
--- Zeile für /frot state
+-- Zeile für /lstep state
 function Echo:StatusText()
     local style, key = wantedStyle()
     if not style then return "aus" end

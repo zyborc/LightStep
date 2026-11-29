@@ -1,4 +1,7 @@
-# Baut bei jedem Tag "v*" eine installierbare ZIP (Ordner ForeverRotation/) und hängt sie an das Release.
+# Bei jedem Tag "v*" baut der BigWigs-Packager die ZIP (Ordner LightStep/) und lädt sie zu GitHub-Releases
+# und – sobald im TOC "## X-Curse-Project-ID" steht – zu CurseForge hoch. Tags mit "alpha"/"beta" im Namen
+# werden dort als Alpha/Beta markiert, sonst Release.
+# Benötigt das Repo-Secret CF_API_KEY (CurseForge → Konto → API Tokens).
 name: Release
 
 on:
@@ -13,17 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: ZIP bauen
-        run: |
-          mkdir -p dist/ForeverRotation
-          rsync -a --exclude '.git*' --exclude '.github' --exclude 'dist' --exclude '*.md' ./ dist/ForeverRotation/
-          cp README.md dist/ForeverRotation/README.md
-          cd dist && zip -r "ForeverRotation-${GITHUB_REF_NAME}.zip" ForeverRotation
-
-      - name: Release anlegen
+      - uses: BigWigsMods/packager@v2
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" "dist/ForeverRotation-${GITHUB_REF_NAME}.zip" \
-            --title "ForeverRotation ${GITHUB_REF_NAME}" --generate-notes
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

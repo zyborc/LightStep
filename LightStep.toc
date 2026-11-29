@@ -1,14 +1,14 @@
 ## Interface: 16001
-## Title: ForeverRotation
-## Notes: Rotation helper for WoW Forever. Shows the next spell without reading secret values. /frot
-## Notes-deDE: Rotationshelfer für WoW Forever. Zeigt den nächsten Zauber an, ohne geheime Werte zu lesen. /frot
+## Title: LightStep
+## Notes: Rotation helper for WoW Forever. Shows the next spell without reading secret values. /lstep
+## Notes-deDE: Rotationshelfer für WoW Forever. Zeigt den nächsten Zauber an, ohne geheime Werte zu lesen. /lstep
 ## Author: Alex (zyborc)
-## X-Website: https://github.com/zyborc/ForeverRotation
+## X-Website: https://github.com/zyborc/LightStep
 ## X-License: MIT
-## Version: 0.19.0
-## SavedVariables: ForeverRotationDB
+## Version: 0.20.0
+## SavedVariables: LightStepDB
 ## IconTexture: Interface\Icons\Spell_Holy_HolyBolt
-## AddonCompartmentFunc: ForeverRotation_OnCompartmentClick
+## AddonCompartmentFunc: LightStep_OnCompartmentClick
 
 Locale.lua
 Core.lua

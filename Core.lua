@@ -1,4 +1,4 @@
--- ForeverRotation – Kern (klassenunabhängig).
+-- LightStep – Kern (klassenunabhängig).
 --
 -- Forever versteckt im Kampf Auren, Cooldown-Zeiten und Mana. Lesbar bleiben aber:
 --   * eigene Casts (UNIT_SPELLCAST_SUCCEEDED mit Zauber-ID)
@@ -14,7 +14,7 @@
 local ADDON_NAME, ns = ...
 local L = ns.L   -- Texte: siehe Locale.lua (Schlüssel = deutscher Text)
 
-ns.PREFIX = "|cffffcc00ForeverRotation|r: "
+ns.PREFIX = "|cffffcc00LightStep|r: "
 
 local isSecret = issecretvalue or function() return false end
 ns.isSecret = isSecret
@@ -544,8 +544,19 @@ local GLOBAL_DEFAULTS = {
 }
 
 local function initDB()
-    ForeverRotationDB = ForeverRotationDB or {}
-    local db = ForeverRotationDB
+    -- Bis 0.19 hieß das Addon ForeverRotation (eigene SavedVariables-Datei). Ist der alte Ordner noch
+    -- installiert und geladen, liegt ForeverRotationDB vor → einmalig übernehmen, altes Addon abschalten.
+    if type(LightStepDB) ~= "table" and type(ForeverRotationDB) == "table" then
+        LightStepDB = ForeverRotationDB
+        ns.migratedFromForeverRotation = true
+    end
+    local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
+    if isLoaded and isLoaded("ForeverRotation") then
+        pcall(C_AddOns.DisableAddOn, "ForeverRotation")
+        ns.oldAddonDisabled = true
+    end
+    LightStepDB = LightStepDB or {}
+    local db = LightStepDB
     db.global = db.global or {}
     for k, v in pairs(GLOBAL_DEFAULTS) do
         if db.global[k] == nil then db.global[k] = v end
@@ -887,7 +898,7 @@ ns.PROC_SOUNDS = {
     { key = "ALARM_CLOCK_WARNING_3",    label = "Wecker" },
     { key = "custom",                   label = "eigene Datei (Sounds\\proc.ogg)" },
 }
-ns.CUSTOM_SOUND = "Interface\\AddOns\\ForeverRotation\\Sounds\\proc.ogg"
+ns.CUSTOM_SOUND = "Interface\\AddOns\\LightStep\\Sounds\\proc.ogg"
 
 function ns:AvailableProcSounds()
     local list = {}
@@ -1405,6 +1416,10 @@ frame:SetScript("OnEvent", function(_, event, ...)
     elseif event == "ADDON_LOADED" then
         if ... == ADDON_NAME then initDB() end
     elseif event == "PLAYER_LOGIN" then
+        if ns.oldAddonDisabled then
+            print(ns.PREFIX .. (ns.migratedFromForeverRotation and L["Einstellungen aus ForeverRotation übernommen."] or "")
+                .. " " .. L["Das alte Addon ForeverRotation ist abgeschaltet – den Ordner AddOns/ForeverRotation bitte löschen."])
+        end
         ns:ScanRoleAuras()
         local def = ns:PickRotation()
         if not def then
@@ -1417,7 +1432,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
         ns.lastAnnounced = def.id
         if ns.Display then ns.Display:Init() end
         local role, source = ns:DetectRole()
-        print(ns.PREFIX .. string.format(L["geladen: %s (Rolle %s, %s). /frot öffnet die Einstellungen."],
+        print(ns.PREFIX .. string.format(L["geladen: %s (Rolle %s, %s). /lstep öffnet die Einstellungen."],
             ns:RotLabel(def), ns:RoleLabel(role), ns:SourceLabel(source)))
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         local _, _, spellID = ...
@@ -1537,22 +1552,22 @@ local function printHelp()
     local def = ns.rotation
     print(ns.PREFIX .. string.format(L["Befehle (aktiv: %s):"], ns:RotLabel(def)))
     for _, line in ipairs({
-        "  /frot – Konfigurationsfenster öffnen",
-        "  /frot unlock | lock – Anzeige verschieben",
-        "  /frot minimap – Minimap-Symbol an/aus",
-        "  /frot prio – Prioritäten bearbeiten",
-        "  /frot coach [reset] – Coach-Fenster öffnen (reset = Verlauf löschen)",
-        "  /frot casts [Sekunden] – eigene Zauber und Procs im Chat protokollieren (Test)",
-        "  /frot scale <Zahl> – Größe, z. B. 1.2",
-        "  /frot state – Schattenzustand ausgeben",
-        "  /frot list – verfügbare Rotationen deiner Klasse",
-        "  /frot use <Nummer> – Rotation wählen (legt die Rolle fest)",
-        "  /frot role auto | tank | dps | heal – Rolle festlegen oder automatisch erkennen",
-        "  /frot reason – Begründung unter dem Icon an/aus",
-        "  /frot relearn – gelernte Cooldowns zurücksetzen",
+        "  /lstep – Konfigurationsfenster öffnen",
+        "  /lstep unlock | lock – Anzeige verschieben",
+        "  /lstep minimap – Minimap-Symbol an/aus",
+        "  /lstep prio – Prioritäten bearbeiten",
+        "  /lstep coach [reset] – Coach-Fenster öffnen (reset = Verlauf löschen)",
+        "  /lstep casts [Sekunden] – eigene Zauber und Procs im Chat protokollieren (Test)",
+        "  /lstep scale <Zahl> – Größe, z. B. 1.2",
+        "  /lstep state – Schattenzustand ausgeben",
+        "  /lstep list – verfügbare Rotationen deiner Klasse",
+        "  /lstep use <Nummer> – Rotation wählen (legt die Rolle fest)",
+        "  /lstep role auto | tank | dps | heal – Rolle festlegen oder automatisch erkennen",
+        "  /lstep reason – Begründung unter dem Icon an/aus",
+        "  /lstep relearn – gelernte Cooldowns zurücksetzen",
     }) do print(L[line]) end
     if def then
-        print(L["  /frot opt <Name> [Wert] – Optionen dieser Rotation:"])
+        print(L["  /lstep opt <Name> [Wert] – Optionen dieser Rotation:"])
         local names = {}
         for name in pairs(def.options) do names[#names + 1] = name end
         table.sort(names)
@@ -1562,8 +1577,10 @@ local function printHelp()
     end
 end
 
-SLASH_FOREVERROTATION1 = "/frot"
-SlashCmdList.FOREVERROTATION = function(msg)
+SLASH_LIGHTSTEP1 = "/lstep"
+SLASH_LIGHTSTEP2 = "/lightstep"
+SLASH_LIGHTSTEP3 = "/frot"   -- alter Befehl (bis 0.19 hieß das Addon ForeverRotation)
+SlashCmdList.LIGHTSTEP = function(msg)
     if not ns.db then return end
     local cmd, arg, arg2 = (msg or ""):match("^%s*(%S*)%s*(%S*)%s*(.-)%s*$")
     cmd = cmd:lower()
@@ -1571,7 +1588,7 @@ SlashCmdList.FOREVERROTATION = function(msg)
     if cmd == "unlock" or cmd == "lock" then
         g.locked = (cmd == "lock")
         if ns.Display then ns.Display:ApplySettings() end
-        print(ns.PREFIX .. (g.locked and L["Fixiert."] or L["Entsperrt: mit der linken Maustaste verschieben, dann /frot lock."]))
+        print(ns.PREFIX .. (g.locked and L["Fixiert."] or L["Entsperrt: mit der linken Maustaste verschieben, dann /lstep lock."]))
     elseif cmd == "scale" and tonumber(arg) then
         g.scale = math.max(0.5, math.min(3, tonumber(arg)))
         if ns.Display then ns.Display:ApplySettings() end

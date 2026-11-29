@@ -1,4 +1,4 @@
--- ForeverRotation – Coach: Auswertung nach dem Kampf.
+-- LightStep – Coach: Auswertung nach dem Kampf.
 --
 -- Vergleicht deine echten Casts (UNIT_SPELLCAST_SUCCEEDED, im Kampf lesbar) mit der
 -- Empfehlung, die in dem Moment angezeigt wurde:
@@ -283,7 +283,7 @@ function Coach:Refresh()
     if C and C.frame and C.frame:IsShown() and C.tab == "coach" then C:Build() end
 end
 
--- /frot coach: Fenster mit dem Coach-Reiter öffnen
+-- /lstep coach: Fenster mit dem Coach-Reiter öffnen
 function Coach:Report()
     if ns.Config then ns.Config:Open("coach") end
 end

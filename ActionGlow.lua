@@ -1,4 +1,4 @@
--- ForeverRotation – Aktionsleisten-Leuchten.
+-- LightStep – Aktionsleisten-Leuchten.
 -- Der empfohlene Zauber leuchtet zusätzlich auf deiner Aktionsleiste (Blizzard-Leisten,
 -- Bartender4, Dominos, ElvUI) und im Blizzard-Cooldown-Manager. Reine Optik: ein eigener Rahmen wird über den Knopf gelegt,
 -- der Knopf selbst wird nicht verändert (keine Taint-Probleme, auch im Kampf).

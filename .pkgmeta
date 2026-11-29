@@ -1,0 +1,5 @@
+package-as: LightStep
+
+ignore:
+  - Rotations/_Vorlage.md
+  - Branding

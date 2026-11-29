@@ -1,4 +1,4 @@
--- ForeverRotation – Einstellungsfenster, Minimap-Symbol, Prioritäten, Coach, Hilfe.
+-- LightStep – Einstellungsfenster, Minimap-Symbol, Prioritäten, Coach, Hilfe.
 --
 -- Aufbau:
 --   * eigenes Fenster (dunkel, Rahmen in Klassenfarbe) mit Reitern und Scrollbereich
@@ -777,7 +777,7 @@ local function restorePosition(f)
 end
 
 local function createWindow()
-    local f = CreateFrame("Frame", "ForeverRotationConfig", UIParent)
+    local f = CreateFrame("Frame", "LightStepConfig", UIParent)
     f:SetSize(WIN_W, WIN_H)
     f:SetFrameStrata("DIALOG")
     f:SetToplevel(true)
@@ -827,7 +827,7 @@ local function createWindow()
 
     f.title = fs(header, 17)
     f.title:SetPoint("TOPLEFT", f.logo, "TOPRIGHT", 10, -1)
-    f.title:SetText("ForeverRotation")
+    f.title:SetText("LightStep")
     f.subtitle = fs(header, 11)
     f.subtitle:SetTextColor(COL_MUTED[1], COL_MUTED[2], COL_MUTED[3])
     f.subtitle:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -3)
@@ -875,7 +875,7 @@ local function createWindow()
     f.footHint = fs(footer, 11)
     f.footHint:SetTextColor(COL_DIM[1], COL_DIM[2], COL_DIM[3])
     f.footHint:SetPoint("LEFT", f.lockBtn, "RIGHT", 12, 0)
-    f.footHint:SetText(L["Änderungen gelten sofort · /frot help"])
+    f.footHint:SetText(L["Änderungen gelten sofort · /lstep help"])
     f.version = fs(footer, 11)
     f.version:SetTextColor(COL_DIM[1], COL_DIM[2], COL_DIM[3])
     f.version:SetPoint("RIGHT", -PAD, 0)
@@ -887,7 +887,7 @@ local function createWindow()
     f.scroll:SetPoint("BOTTOMRIGHT", footer, "TOPRIGHT", -(PAD - 6), 4)
 
     -- Mit Escape schließen
-    table.insert(UISpecialFrames, "ForeverRotationConfig")
+    table.insert(UISpecialFrames, "LightStepConfig")
     f:SetScript("OnShow", function() Config:Build() end)
     f:SetScript("OnHide", function()
         closeMenu()
@@ -1541,7 +1541,7 @@ end
 
 local function buildHelpTab(b, g)
     b:header("Erste Schritte")
-    b:para("Die Anzeige erscheint, sobald du ein Ziel hast oder im Kampf bist. ForeverRotation schlägt nur vor – gedrückt wird wie gewohnt auf der Aktionsleiste.")
+    b:para("Die Anzeige erscheint, sobald du ein Ziel hast oder im Kampf bist. LightStep schlägt nur vor – gedrückt wird wie gewohnt auf der Aktionsleiste.")
     b:bullet("Großes Icon", "Der Zauber, der jetzt dran ist. Leuchtet es golden, drücken. Grau mit Zahl = kommt in so vielen Sekunden.")
     b:bullet("Timeline", "Die vorhergesagten nächsten Zauber. Sie gleiten von rechts in das große Icon hinein.")
     b:bullet("Taste im Icon", "Die Taste, auf der der Zauber liegt – von deiner Aktionsleiste gelesen.")
@@ -1558,7 +1558,7 @@ local function buildHelpTab(b, g)
     })
 
     b:header("Warum ist die Anzeige im Kampf manchmal ungenau?")
-    b:para("WoW Forever versteckt im Kampf Cooldowns, Auren und Mana vor Addons. ForeverRotation zählt deine eigenen Zauber mit und rechnet daraus Cooldowns und Buffs hoch; außerhalb des Kampfs wird gegen die echten Werte abgeglichen. Restzeiten können daher im Kampf um ein paar Zehntel abweichen, und ein Siegel, das z. B. durch einen Tod verloren ging, fällt erst nach dem Kampf auf.")
+    b:para("WoW Forever versteckt im Kampf Cooldowns, Auren und Mana vor Addons. LightStep zählt deine eigenen Zauber mit und rechnet daraus Cooldowns und Buffs hoch; außerhalb des Kampfs wird gegen die echten Werte abgeglichen. Restzeiten können daher im Kampf um ein paar Zehntel abweichen, und ein Siegel, das z. B. durch einen Tod verloren ging, fällt erst nach dem Kampf auf.")
     b:para("Lebens- und Manawerte liest das Addon nie – „zu wenig Mana“ und „unter 20 %“ kommen direkt aus der Nutzbarkeit des Zaubers, die das Spiel freigibt.")
 
     b:header("Rolle und Rotation")
@@ -1566,26 +1566,26 @@ local function buildHelpTab(b, g)
 
     b:header("Befehle")
     for _, line in ipairs({
-        "  /frot – Konfigurationsfenster öffnen",
-        "  /frot unlock | lock – Anzeige verschieben",
-        "  /frot minimap – Minimap-Symbol an/aus",
-        "  /frot prio – Prioritäten bearbeiten",
-        "  /frot coach [reset] – Coach-Fenster öffnen (reset = Verlauf löschen)",
-        "  /frot casts [Sekunden] – eigene Zauber und Procs im Chat protokollieren (Test)",
-        "  /frot scale <Zahl> – Größe, z. B. 1.2",
-        "  /frot state – Schattenzustand ausgeben",
-        "  /frot list – verfügbare Rotationen deiner Klasse",
-        "  /frot use <Nummer> – Rotation wählen (legt die Rolle fest)",
-        "  /frot role auto | tank | dps | heal – Rolle festlegen oder automatisch erkennen",
-        "  /frot reason – Begründung unter dem Icon an/aus",
-        "  /frot relearn – gelernte Cooldowns zurücksetzen",
+        "  /lstep – Konfigurationsfenster öffnen",
+        "  /lstep unlock | lock – Anzeige verschieben",
+        "  /lstep minimap – Minimap-Symbol an/aus",
+        "  /lstep prio – Prioritäten bearbeiten",
+        "  /lstep coach [reset] – Coach-Fenster öffnen (reset = Verlauf löschen)",
+        "  /lstep casts [Sekunden] – eigene Zauber und Procs im Chat protokollieren (Test)",
+        "  /lstep scale <Zahl> – Größe, z. B. 1.2",
+        "  /lstep state – Schattenzustand ausgeben",
+        "  /lstep list – verfügbare Rotationen deiner Klasse",
+        "  /lstep use <Nummer> – Rotation wählen (legt die Rolle fest)",
+        "  /lstep role auto | tank | dps | heal – Rolle festlegen oder automatisch erkennen",
+        "  /lstep reason – Begründung unter dem Icon an/aus",
+        "  /lstep relearn – gelernte Cooldowns zurücksetzen",
     }) do
         local txt = L[line]:gsub("^%s+", "")
-        local cmd, rest = txt:match("^(/frot[^–]*)–%s*(.*)$")
+        local cmd, rest = txt:match("^(/lstep[^–]*)–%s*(.*)$")
         if cmd then b:bullet(cmd, rest) else b:para(txt) end
     end
     b:gap(4)
-    b:note(string.format(L["ForeverRotation %s · WoW Forever · Interface %s"], VERSION, tostring(select(4, GetBuildInfo()))))
+    b:note(string.format(L["LightStep %s · WoW Forever · Interface %s"], VERSION, tostring(select(4, GetBuildInfo()))))
 end
 
 ---------------------------------------------------------------------------
@@ -1709,7 +1709,7 @@ function Config:Open(tab)
 end
 
 -- Eintrag im Addon-Menü an der Minimap (siehe AddonCompartmentFunc in der .toc)
-function ForeverRotation_OnCompartmentClick()
+function LightStep_OnCompartmentClick()
     Config:Toggle()
 end
 
@@ -1737,7 +1737,7 @@ end
 function Config:ShowWelcome()
     local g = ns.db.global
     if self.welcome then self.welcome:Show() return end
-    local f = CreateFrame("Frame", "ForeverRotationWelcome", UIParent)
+    local f = CreateFrame("Frame", "LightStepWelcome", UIParent)
     f:SetSize(440, 230)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
     f:SetFrameStrata("DIALOG")
@@ -1769,7 +1769,7 @@ function Config:ShowWelcome()
 
     local title = fs(f, 16)
     title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 12, -2)
-    title:SetText(L["Willkommen bei ForeverRotation!"])
+    title:SetText(L["Willkommen bei LightStep!"])
     local sub = fs(f, 11)
     sub:SetTextColor(COL_MUTED[1], COL_MUTED[2], COL_MUTED[3])
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
@@ -1796,7 +1796,7 @@ function Config:ShowWelcome()
     end)
     button("Einstellungen", 18 + 138, false, function() Config:Open("help") end)
     button("Später", 18 + 276, false, function() end)
-    table.insert(UISpecialFrames, "ForeverRotationWelcome")
+    table.insert(UISpecialFrames, "LightStepWelcome")
     self.welcome = f
 end
 
@@ -1817,12 +1817,12 @@ function Config:RegisterSettings()
         logo:SetTexCoord(0.07, 0.93, 0.07, 0.93)
         local title = fs(canvas, 18)
         title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 12, -2)
-        title:SetText("ForeverRotation" .. (VERSION ~= "" and ("  |cff888888v" .. VERSION .. "|r") or ""))
+        title:SetText("LightStep" .. (VERSION ~= "" and ("  |cff888888v" .. VERSION .. "|r") or ""))
         local desc = fs(canvas, 12)
         desc:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -14)
         desc:SetWidth(520)
         desc:SetTextColor(0.85, 0.85, 0.85)
-        desc:SetText(L["Rotationshelfer für WoW Forever. Zeigt den nächsten Zauber an, ohne geheime Werte zu lesen. Alle Einstellungen liegen im eigenen Fenster (/frot)."])
+        desc:SetText(L["Rotationshelfer für WoW Forever. Zeigt den nächsten Zauber an, ohne geheime Werte zu lesen. Alle Einstellungen liegen im eigenen Fenster (/lstep)."])
         local btn = createButton(canvas)
         btn:SetSize(220, 26)
         btn:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
@@ -1832,7 +1832,7 @@ function Config:RegisterSettings()
             if SettingsPanel and SettingsPanel.Hide then pcall(SettingsPanel.Hide, SettingsPanel) end
             Config:Open()
         end)
-        local category = Settings.RegisterCanvasLayoutCategory(canvas, "ForeverRotation")
+        local category = Settings.RegisterCanvasLayoutCategory(canvas, "LightStep")
         Settings.RegisterAddOnCategory(category)
         Config.settingsCategory = category
     end)
@@ -1865,7 +1865,7 @@ local function dragUpdate(btn)
 end
 
 function MinimapButton:Create()
-    local b = CreateFrame("Button", "ForeverRotationMinimapButton", Minimap)
+    local b = CreateFrame("Button", "LightStepMinimapButton", Minimap)
     b:SetSize(31, 31)
     b:SetFrameStrata("MEDIUM")
     b:SetFrameLevel(8)
@@ -1916,7 +1916,7 @@ function MinimapButton:Create()
     b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("ForeverRotation", 1, 0.82, 0)
+        GameTooltip:SetText("LightStep", 1, 0.82, 0)
         if ns.rotation then
             local role, source = ns:DetectRole()
             GameTooltip:AddLine(ns:RotLabel(ns.rotation), 1, 1, 1)

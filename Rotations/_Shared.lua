@@ -1,4 +1,4 @@
--- ForeverRotation – gemeinsame Bausteine für Rotationen (ns.R).
+-- LightStep – gemeinsame Bausteine für Rotationen (ns.R).
 -- Jede Klassen-Datei baut ihre Regeln aus diesen Helfern; alle Texte sind deutsche
 -- Schlüssel für Locale.lua, {spell} wird zum Zaubernamen in der Client-Sprache.
 

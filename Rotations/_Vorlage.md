@@ -1,7 +1,7 @@
 # Neue Rotation hinzufügen
 
 1. Datei `Rotations/<Klasse>.lua` anlegen (eine Datei kann mehrere Spezialisierungen registrieren).
-2. In `ForeverRotation.toc` vor `Display.lua` eintragen (nach `Locale.lua` und `Core.lua`).
+2. In `LightStep.toc` vor `Display.lua` eintragen (nach `Locale.lua` und `Core.lua`).
 3. `ns:RegisterRotation({...})` aufrufen:
 
 ```lua
@@ -29,7 +29,7 @@ ns:RegisterRotation({
 
     extraSpells = {},              -- Zauber, die nur in Bedingungen vorkommen (für s.known)
 
-    -- Optionen erscheinen automatisch im Konfigurationsfenster (/frot, Reiter Rotation):
+    -- Optionen erscheinen automatisch im Konfigurationsfenster (/lstep, Reiter Rotation):
     --   boolean -> Häkchen, Zahl mit min/max/step -> Schieberegler, values -> Auswahlliste
     --   `desc` steht als graue Erklärung unter der Beschriftung (und im Tooltip)
     options = {
@@ -69,7 +69,7 @@ ns:RegisterRotation({
 
 ## Prioritäten-Editor
 
-`/frot` → Reiter „Prioritäten“ (oder `/frot prio`, Strg-Klick auf das Minimap-Symbol): Einträge per
+`/lstep` → Reiter „Prioritäten“ (oder `/lstep prio`, Strg-Klick auf das Minimap-Symbol): Einträge per
 Pfeil oder mit der Maus ziehen, per Häkchen abschalten, gespeichert pro Rotation in `db.rulePrefs`.
 Die gerade empfohlene Regel ist im Reiter hervorgehoben. Eintrag = Regel oder Gruppe (`group`).
 Anzeigename: `groupLabel` > `label` > „Zauber – reason“. Kommen nach einem Update neue Regeln dazu,
@@ -80,13 +80,13 @@ gespeicherte Reihenfolge für diese Regel verloren.
 ## Rolle statt Talente
 
 Welche Rotation gilt, entscheidet die **Rolle**, nicht der Talentbaum. Ein Vergeltungs-Paladin
-in der Tankrolle bekommt die Tank-Rotation. Automatische Erkennung (`/frot role auto`):
+in der Tankrolle bekommt die Tank-Rotation. Automatische Erkennung (`/lstep role auto`):
 
 1. Rolle in der Gruppe (`UnitGroupRolesAssigned`)
 2. ein Buff aus `roleAura` ist aktiv (außerhalb des Kampfs geprüft, im Kampf über eigene Casts)
 3. sonst Schaden
 
-Von Hand: `/frot role tank|dps|heal` oder im Fenster unter „Rolle“. Gibt es für eine Rolle keine
+Von Hand: `/lstep role tank|dps|heal` oder im Fenster unter „Rolle“. Gibt es für eine Rolle keine
 Rotation der Klasse, wird die erste Rotation der Klasse genommen. Mehrere Klassen-Dateien können
 sich Hilfsfunktionen teilen, siehe `Paladin.lua` (gemeinsame Aura-/Segen-Regeln).
 
