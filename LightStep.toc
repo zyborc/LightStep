@@ -5,6 +5,7 @@
 ## Author: Alex (zyborc)
 ## X-Website: https://github.com/zyborc/LightStep
 ## X-License: MIT
+## X-Curse-Project-ID: 1839791
 ## Version: 0.20.0
 ## SavedVariables: LightStepDB
 ## IconTexture: Interface\Icons\Spell_Holy_HolyBolt

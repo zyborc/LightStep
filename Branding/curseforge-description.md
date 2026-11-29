@@ -60,6 +60,7 @@ everything is synced with the real values. In combat, Blizzard's **Cooldown Mana
 LightStep whether a tracked aura – e.g. your seal – is active, and whether a cooldown came back early.
 
 What this means:
+
 - Procs (Hot Streak, Fingers of Frost …) and combo points from crits are invisible to addons.
 - Healer rotations remind you of buffs and cooldowns – who to heal is up to you (health is secret).
 - Execute, Overpower, Revenge and similar still show up exactly when they are usable.
