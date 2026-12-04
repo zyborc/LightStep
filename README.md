@@ -77,7 +77,8 @@ Folgen davon:
 
 Fehler oder falsche Empfehlungen bitte als [Issue](https://github.com/zyborc/LightStep/issues)
 melden: Klasse, Stufe, Rotation (`/lstep list`), was empfohlen wurde und was richtig gewesen wäre.
-Lua-Fehler sichtbar machen mit `/console scriptErrors 1`. Hilfreich ist außerdem die Ausgabe von `/lstep state`.
+Lua-Fehler sichtbar machen mit `/console scriptErrors 1`. Am einfachsten: `/lstep report` öffnet einen Bericht
+(Version, Klasse, Rolle, Empfehlung, Zustand), den du mit Strg+C kopierst und ins Issue einfügst.
 
 ---
 

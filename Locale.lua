@@ -704,4 +704,7 @@ add({
     ["{Shield Block} nutzen"] = "Use {Shield Block}",
     ["Wenn du sicher tankst: Block schaltet {Revenge} frei."] = "When you are tanking for sure: a block unlocks {Revenge}.",
     ["{Concussion Blow} nutzen"] = "Use {Concussion Blow}",
+    ["Strg+C kopiert, Esc schließt"] = "Ctrl+C copies, Esc closes",
+    ["LightStep-Bericht"] = "LightStep report",
+    ["  /lstep report – Bericht zum Kopieren (für Rückmeldungen)"] = "  /lstep report – copyable report (for feedback)",
 })

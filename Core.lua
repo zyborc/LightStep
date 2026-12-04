@@ -1493,35 +1493,36 @@ local function fmtValue(v)
     return tostring(v)
 end
 
-local function printState()
+-- Zustand als Zeilen (für /lstep state und /lstep report)
+local function stateLines(add)
     local s = ns:Snapshot()
-    print(ns.PREFIX .. string.format(L["%s | GCD %.1fs | Gegner in Reichweite: %d | Ziel elite: %s, Typ: %s"],
+    add(string.format(L["%s | GCD %.1fs | Gegner in Reichweite: %d | Ziel elite: %s, Typ: %s"],
         ns:RotLabel(ns.rotation), s.gcdRemain, s.enemies, tostring(s.targetElite), tostring(s.targetType)))
     local role, source = ns:DetectRole()
-    print(string.format(L["  Rolle: %s (%s), Bedrohung auf Ziel: %s, Waffe: %.2fs"], ns:RoleLabel(role),
+    add(string.format(L["  Rolle: %s (%s), Bedrohung auf Ziel: %s, Waffe: %.2fs"], ns:RoleLabel(role),
         ns:SourceLabel(source), tostring(s.threat), s.swingSpeed))
     for group in pairs(ns.rotation.buffGroups) do
         local name, remain = s.buff(group)
         local exact = state.buffs[group] and state.buffs[group].exact
-        print(string.format(L["  Buff-Gruppe %s: %s (%s, %s)"], group, name and ns:SpellName(name) or "-",
+        add(string.format(L["  Buff-Gruppe %s: %s (%s, %s)"], group, name and ns:SpellName(name) or "-",
             remain == math.huge and L["ohne Ablauf"] or string.format("%.1fs", remain), exact and L["exakt"] or L["geschätzt"]))
     end
     for group in pairs(ns.rotation.debuffs) do
         local name, remain = s.debuff(group)
-        print(string.format(L["  Debuff auf dem Ziel %s: %s (%.1fs)"], group, name and ns:SpellName(name) or "-", remain))
+        add(string.format(L["  Debuff auf dem Ziel %s: %s (%.1fs)"], group, name and ns:SpellName(name) or "-", remain))
     end
     if ns.rotation.combo then
-        print(string.format(L["  Combo-Punkte: %d (%s)"], s.combo, s.comboExact and L["exakt"] or L["geschätzt"]))
+        add(string.format(L["  Combo-Punkte: %d (%s)"], s.combo, s.comboExact and L["exakt"] or L["geschätzt"]))
     end
-    if s.form then print(L["  Gestalt/Haltung: "] .. ns:SpellName(s.form)) end
+    if s.form then add(L["  Gestalt/Haltung: "] .. ns:SpellName(s.form)) end
     if ns.EchoDisplay and ns.rotation.id == "PALADIN_RETRIBUTION" then
-        print(string.format(L["  Echo-Anzeige: %s"], ns.EchoDisplay:StatusText()))
+        add(string.format(L["  Echo-Anzeige: %s"], ns.EchoDisplay:StatusText()))
         local okL, layer = pcall(ns.EchoDisplay.LayerText, ns.EchoDisplay)
-        print("  " .. (okL and layer or ("Ebenen: Fehler " .. tostring(layer))))
+        add("  " .. (okL and layer or ("Ebenen: Fehler " .. tostring(layer))))
     end
     if ns.CDM then
         local c = ns.CDM.cdCheck
-        print(string.format(L["  Cooldown-Manager: %s | Cooldown-Prüfung: %s (%d passend, %d abweichend)"],
+        add(string.format(L["  Cooldown-Manager: %s | Cooldown-Prüfung: %s (%d passend, %d abweichend)"],
             ns.CDM:Enabled() and L["an"] or L["aus"], ns.CDM:CooldownTrusted() and L["aktiv"] or L["noch nicht bestätigt"],
             c.agree, c.disagree))
         for group, def in pairs(ns.rotation.buffGroups) do
@@ -1529,7 +1530,7 @@ local function printState()
                 local st = ns.CDM:State(name)
                 if st ~= nil then
                     local n, more = ns.CDM:Stacks(name)
-                    print(string.format(L["    CDM %s: %s, Stapel %s"], ns:SpellName(name), st and L["aktiv"] or L["aus"],
+                    add(string.format(L["    CDM %s: %s, Stapel %s"], ns:SpellName(name), st and L["aktiv"] or L["aus"],
                         tostring(n) .. (more and "+" or "")))
                 end
             end
@@ -1541,11 +1542,95 @@ local function printState()
     for _, name in ipairs(names) do
         local sp = ns.spells[name]
         if sp.known then
-            print(string.format(L["  %s: bereit in %.1fs, CD %.1fs (%s), GCD %.1fs, Taste %s"],
+            add(string.format(L["  %s: bereit in %.1fs, CD %.1fs (%s), GCD %.1fs, Taste %s"],
                 sp.name, s.cdRemain(name), ns:CooldownOf(name), ns.db.learnedCD[name] and L["gelernt"] or L["Grundwert"],
                 sp.gcd, tostring(ns:KeyFor(name))))
         end
     end
+end
+
+local function printState()
+    local first = true
+    stateLines(function(line)
+        print((first and ns.PREFIX or "") .. line)
+        first = false
+    end)
+end
+
+-- Bericht zum Kopieren (für Rückmeldungen auf GitHub/CurseForge, besonders zu den wenig getesteten Klassen)
+local reportBox
+local function showCopy(title, text)
+    if not reportBox then
+        local f = CreateFrame("Frame", "LightStepReportFrame", UIParent, "BackdropTemplate")
+        f:SetSize(620, 420)
+        f:SetPoint("CENTER")
+        f:SetFrameStrata("DIALOG")
+        f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+        f:SetBackdropColor(0.05, 0.06, 0.09, 0.96)
+        f:SetBackdropBorderColor(0.85, 0.7, 0.3, 0.9)
+        f:EnableMouse(true)
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        f.title:SetPoint("TOPLEFT", 12, -10)
+        f.hint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        f.hint:SetPoint("TOPRIGHT", -36, -12)
+        f.hint:SetText(L["Strg+C kopiert, Esc schließt"])
+        local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+        close:SetPoint("TOPRIGHT", 2, 2)
+        local sf = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+        sf:SetPoint("TOPLEFT", 12, -34)
+        sf:SetPoint("BOTTOMRIGHT", -32, 12)
+        local eb = CreateFrame("EditBox", nil, sf)
+        eb:SetMultiLine(true)
+        eb:SetAutoFocus(false)
+        eb:SetFontObject(ChatFontNormal)
+        eb:SetWidth(570)
+        eb:SetScript("OnEscapePressed", function() f:Hide() end)
+        sf:SetScrollChild(eb)
+        f.edit = eb
+        tinsert(UISpecialFrames, "LightStepReportFrame")
+        reportBox = f
+    end
+    reportBox.title:SetText(title)
+    reportBox.edit:SetText(text)
+    reportBox:Show()
+    reportBox.edit:SetFocus()
+    reportBox.edit:HighlightText()
+end
+
+local function buildReport()
+    local lines = {}
+    local function add(s) lines[#lines + 1] = s end
+    local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("LightStep", "Version") or "?"
+    add("LightStep " .. tostring(version))
+    local okB, ver, build = pcall(GetBuildInfo)
+    if okB then add(string.format("Client %s (%s), %s", tostring(ver), tostring(build), tostring(GetLocale and GetLocale() or "?"))) end
+    local _, class = UnitClass("player")
+    add(string.format("%s, Stufe %s, Kampf: %s", tostring(class), tostring(UnitLevel("player")), tostring(InCombatLockdown())))
+    if not ns.rotation then
+        add("Keine Rotation aktiv.")
+        return table.concat(lines, "\n")
+    end
+    local okS, s = pcall(ns.Snapshot, ns)
+    if okS and s then
+        local okR, rule = pcall(ns.Recommend, ns, s)
+        add("Empfehlung: " .. ((okR and rule and rule.spell) and (ns:SpellName(rule.spell) .. (rule.reason and (" – " .. tostring(ns:T(rule.reason) or rule.reason)) or ""))
+            or (okR and "-" or ("Fehler: " .. tostring(rule)))))
+    end
+    local okL, err = pcall(stateLines, add)
+    if not okL then add("Zustand: Fehler " .. tostring(err)) end
+    local names = {}
+    for name in pairs(ns.rotation.options or {}) do names[#names + 1] = name end
+    table.sort(names)
+    if #names > 0 then
+        local opts = {}
+        for _, name in ipairs(names) do opts[#opts + 1] = name .. "=" .. fmtValue(ns:Opt(name)) end
+        add("Optionen: " .. table.concat(opts, ", "))
+    end
+    return table.concat(lines, "\n")
 end
 
 local function printHelp()
@@ -1560,6 +1645,7 @@ local function printHelp()
         "  /lstep casts [Sekunden] – eigene Zauber und Procs im Chat protokollieren (Test)",
         "  /lstep scale <Zahl> – Größe, z. B. 1.2",
         "  /lstep state – Schattenzustand ausgeben",
+        "  /lstep report – Bericht zum Kopieren (für Rückmeldungen)",
         "  /lstep list – verfügbare Rotationen deiner Klasse",
         "  /lstep use <Nummer> – Rotation wählen (legt die Rolle fest)",
         "  /lstep role auto | tank | dps | heal – Rolle festlegen oder automatisch erkennen",
@@ -1597,6 +1683,8 @@ SlashCmdList.LIGHTSTEP = function(msg)
         print(ns.PREFIX .. L["Begründung anzeigen: "] .. fmtValue(g.showReason))
     elseif cmd == "state" and ns.rotation then
         printState()
+    elseif cmd == "report" then
+        showCopy(L["LightStep-Bericht"], buildReport())
     elseif cmd == "list" then
         for i, def in ipairs(ns:CandidatesForPlayer()) do
             print(string.format("  %d: %s%s", i, ns:RotLabel(def), def == ns.rotation and L[" (aktiv)"] or ""))
